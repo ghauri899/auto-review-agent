@@ -89,7 +89,7 @@ describe('verifyFindings', () => {
         return claudeReply({ verdicts: [] });
       },
     });
-    assert.equal(body.model, 'claude-sonnet-5-5');
+    assert.equal(body.model, 'claude-sonnet-5-6');
     assert.deepEqual(body.output_config.format.schema.required, ['verdicts']);
   });
 

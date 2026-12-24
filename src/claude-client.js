@@ -174,7 +174,14 @@ async function requestReview({
         throw new Error(`Anthropic API error ${response.status}: ${errText}`);
       }
 
-      return response.json();
+      const data = await response.json();
+      // The output never matched the schema. It is unusable, but asking
+      // again can succeed.
+      if (data.stop_reason === 'schema_enforcement_failed' && attempt < attempts) {
+        await sleep(1000 * 2 ** (attempt - 1), waitImpl);
+        continue;
+      }
+      return data;
     } catch (err) {
       const retryable = err.name === 'TimeoutError' || err.name === 'AbortError' || /API error (429|5\d\d)/.test(err.message);
       lastError = err;
@@ -206,6 +213,11 @@ function parseReviewText(text) {
 function extractReviewJson(data) {
   if (data.stop_reason === 'refusal') {
     return { kind: 'refusal' };
+  }
+
+  // Checked before parsing: cut-off JSON can still parse into half a review.
+  if (data.stop_reason === 'schema_enforcement_failed') {
+    throw new Error('Claude output did not match the review schema (stop_reason: schema_enforcement_failed)');
   }
 
   const textBlock = data.content?.find((block) => block.type === 'text');

@@ -309,7 +309,7 @@ describe('requestReview', () => {
     assert.equal(data.id, 'msg');
   });
 
-  it('reviews on Sonnet 5.5 at high effort with refusal fallback on', async () => {
+  it('reviews on Sonnet 5.6 at high effort with refusal fallback on', async () => {
     let sent;
     const fetchImpl = async (_url, options) => {
       sent = options;
@@ -317,10 +317,22 @@ describe('requestReview', () => {
     };
     await requestReview({ apiKey: 'k', systemPrompt: 's', userPrompt: 'u', fetchImpl });
     const body = JSON.parse(sent.body);
-    assert.equal(body.model, 'claude-sonnet-5-5');
+    assert.equal(body.model, 'claude-sonnet-5-6');
     assert.equal(body.output_config.effort, 'high');
     assert.equal(body.fallbacks, 'default');
     assert.equal(sent.headers['anthropic-beta'], 'server-side-fallback-2026-07-01');
+  });
+
+  it('asks again when the output misses the schema, then fails without parsing it', async () => {
+    let calls = 0;
+    const reply = { stop_reason: 'schema_enforcement_failed', content: [{ type: 'text', text: '{"issues":[]}' }] };
+    const fetchImpl = async () => {
+      calls++;
+      return { ok: true, status: 200, json: async () => reply };
+    };
+    const data = await requestReview({ apiKey: 'k', systemPrompt: 's', userPrompt: 'u', fetchImpl, waitImpl: async () => {} });
+    assert.equal(calls, 3);
+    assert.throws(() => extractReviewJson(data), /schema_enforcement_failed/);
   });
 });
 
