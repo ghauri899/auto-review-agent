@@ -35,10 +35,10 @@ const MIN_DIAGRAM_FILES = 3;
 // One mark per severity, used everywhere a finding appears: the description,
 // inline comments and the job summary. A 🔴 always means CRITICAL.
 const SEVERITY_EMOJI = { CRITICAL: '🔴', HIGH: '🟠', MEDIUM: '🟡', LOW: '🔵' };
-// Sonnet 5.5 costs half of Opus 5.5 per token. It runs at high effort to
-// keep review depth close to Opus 5.5 at medium. To go back, set
-// 'claude-opus-5-5' with effort 'medium'.
-const CLAUDE_MODEL = 'claude-sonnet-5-5';
+// Sonnet 5.6 costs half of Opus 5.6 per token. Effort is set explicitly
+// because its default is medium. To go back, set 'claude-sonnet-5-5' with
+// effort 'high'.
+const CLAUDE_MODEL = 'claude-sonnet-5-6';
 const REVIEW_EFFORT = 'high';
 // There is no cap on how many findings a review may raise, so the output
 // budget leaves room for a long list plus thinking. A response cut off at
@@ -46,11 +46,11 @@ const REVIEW_EFFORT = 'high';
 const CLAUDE_MAX_TOKENS = 48_000;
 // The verification pass only confirms or rejects findings the review already
 // wrote up, so it stays at a lower effort.
-const VERIFY_MODEL = 'claude-sonnet-5-5';
+const VERIFY_MODEL = 'claude-sonnet-5-6';
 const VERIFY_EFFORT = 'medium';
 const VERIFY_MAX_TOKENS = 16_000;
 // Retries a safety-classifier decline on the model Anthropic recommends for
-// its category (a cyber decline on Sonnet 5.5 reruns on Sonnet 5), so a
+// its category (Sonnet 5.5 or Sonnet 5), so a
 // review of security code is not lost to a false positive.
 const FALLBACK_BETA = 'server-side-fallback-2026-07-01';
 
